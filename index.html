@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>FoldCue • Reading practice</title>
+<style>
+*{box-sizing:border-box}
+:root{--page:#f0eee4;--paper:#fffdf6;--ink:#192e2c;--sub:#53605a;--line:#c7ccbf;--green:#14665a;--on:#fff;--mint:#d6ebe1;--gold:#ffce78;--accent:#b94d28;--size:44px;--shadow:#d8d8c9}
+[data-theme=night]{color-scheme:dark;--page:#132321;--paper:#20332f;--ink:#fff9e8;--sub:#c1d0c9;--line:#64766e;--green:#98e1c6;--on:#102d25;--mint:#34574b;--gold:#ffd985;--accent:#ffae83;--shadow:#0c1916}
+[data-theme=contrast]{--page:white;--paper:white;--ink:black;--line:#333;--green:#00287e;--mint:#dbecff;--gold:#ffe400;--sub:#222;--accent:#8c2010;--shadow:#bdbdbd}
+body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+button,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:transparent;cursor:pointer;min-height:44px;padding:9px 15px;border:1px solid transparent;font-size:15px;font-weight:600;border-radius:11px}
+button:disabled{opacity:.43;cursor:default}
+button:hover:enabled{background:var(--mint)}
+button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.primary,.primary:hover:enabled{background:var(--green);color:var(--on)}
+.primary:hover:enabled{box-shadow:0 0 0 3px var(--mint)}
+.border{border-color:var(--line);background:var(--paper)}
+svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{max-width:1170px;margin:auto;padding:24px 5%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;font: bold 29px Georgia,serif;letter-spacing:-1.2px;gap:9px}
+.logo svg{width:37px;height:40px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+main{margin:26px auto;padding:0 22px 24px;max-width:954px}
+.top,.between,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{margin-bottom:21px}
+h1,h2{margin:0;font:600 34px/1.16 Georgia,serif;letter-spacing:-.8px;overflow-wrap:anywhere}
+.title{display:flex;align-items:center;gap:15px;flex:1;min-width:230px}
+#scene{width:104px;height:73px;stroke:none}
+.tabs{background:var(--shadow);border-radius:14px;padding:4px;display:flex;gap:3px}
+.tabs button{min-height:40px;padding:7px 14px}
+.tabs [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px #0002}
+.card{isolation:isolate;position:relative;border:1px solid var(--line);border-radius:22px 0 22px 22px;box-shadow:0 6px 0 -1px var(--paper),0 6px 0 var(--line),0 14px 32px -18px #192e2c42;background:var(--paper);padding:34px 45px}
+.card:after{content:"";position:absolute;right:-1px;top:-1px;width:45px;height:45px;background:linear-gradient(45deg,var(--gold) 49%,var(--page) 50%);border-bottom-left-radius:12px;box-shadow:-3px 3px 4px #0001}
+.meter{display:flex;align-items:center;gap:16px;padding-right:20px;color:var(--green);font:700 14px/1.4 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+#bar{display:flex;gap:5px;flex:1;height:6px;min-width:42px}
+#bar span{flex:1;border-radius:3px;background:var(--line)}
+#bar .again{background:var(--accent)}
+#bar .knew{background:var(--green)}
+#bar .current{background:var(--gold);outline:1px solid var(--sub)}
+#reading,#all{font:normal var(--size)/1.43 Georgia,"Songti SC",serif;letter-spacing:-.018em;overflow-wrap:anywhere;white-space:pre-wrap}
+#reading{margin:0;padding:23px 0;display:grid;align-items:center;min-height:clamp(235px,32vh,330px)}
+#sentence{min-width:0}
+#sentence [role=button]{cursor:pointer;border-radius:.13em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#sentence [role=button]:hover{background:var(--mint)}
+#sentence .selected{background:linear-gradient(transparent 61%,var(--gold) 61%,var(--gold) 96%,transparent 96%);color:var(--ink)}
+[data-theme=night] #sentence .selected{background:var(--gold);color:#132321}
+.blank{display:inline-block;width:3.1em;line-height:1.05;text-align:center;color:var(--green);background:var(--mint);border-bottom:3px dashed;border-radius:6px}
+#all{margin:24px 0;max-height:55vh;overflow:auto;padding:7px}
+#all button{font:inherit;letter-spacing:inherit;text-align:left;display:block;padding:6px 12px;width:100%;overflow-wrap:anywhere}
+#all button[aria-current=true]{background:var(--mint)}
+#hint,footer,.muted{font-size:15px;color:var(--sub)}
+#hint{margin:0 0 21px}
+.actions{border-top:1px dashed var(--line);padding-top:22px}
+.actions button{font-size:16px;min-height:49px}
+.nav button{width:49px}
+kbd{font:600 13px/1.5 ui-monospace,monospace;padding:1px 6px;border:1px solid var(--line);border-radius:5px}
+.primary kbd{border-color:currentColor}
+footer{margin:22px 0 0}
+footer button{padding:5px 9px}
+#score{display:inline-flex;align-items:center;gap:8px}
+#score::before{content:"";background:var(--green);display:inline-block;width:9px;height:9px;border-radius:50%}
+#done{padding:50px 0}
+#done p{font-size:21px}
+dialog{background:var(--paper);color:var(--ink);border-radius:20px;border:1px solid var(--line);max-width:min(525px,94vw);width:100%;padding:26px;box-shadow:0 12px 30px #0003}
+dialog::backdrop{background:#0a2321aa}
+dialog h2{font-size:28px}
+dialog .close{font-size:24px;padding:0;width:44px}
+textarea{padding:12px;width:100%;resize:vertical;min-height:180px;background:var(--page);border:1px solid var(--line);border-radius:10px;margin:14px 0 0}
+#err{color:var(--accent);font-weight:600}
+#themes [aria-pressed=true]{background:var(--green);color:var(--on)}
+dl{display:grid;grid-template-columns:1fr auto;gap:12px 8px}
+dd{margin:0}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:760px){
+ header{padding:16px 18px}header button{padding:8px 11px}header .label{display:none}header .row{gap:3px}
+ main{margin-top:8px;padding:0 16px 14px}
+ .title{min-width:100%}#scene{width:78px;height:60px}h1{font-size:28px}
+ .tabs{width:100%}.tabs button{flex:1}
+ .card{padding:23px 22px}.card:after{width:34px;height:34px}
+ .top{margin-bottom:14px}.meter{font-size:13px;gap:10px}
+ #reading{min-height:210px;line-height:1.35}
+ .actions{padding-top:16px}.actions button{padding:9px 12px}.actions kbd{display:none}
+ footer{gap:0}footer button{font-size:14px}
+}
+@media(max-width:480px){
+ .logo{font-size:23px;gap:5px}.logo svg{width:29px}
+ header{padding:14px 12px;gap:3px}header button{padding:7px 9px;font-size:14px}header .primary svg{display:none}
+ .actions>.row:not(.nav){width:100%}.actions>.row:not(.nav) button{flex:1}
+ .nav{margin-left:auto}.nav button{width:48px}.actions:has(#grades[hidden]):has(#jump[hidden]) .nav{margin:0}
+ #action{flex:1}.meter{flex-wrap:wrap}#bar:has(:nth-child(10)){min-width:100%}.card{padding:22px 17px}#hint{font-size:14px}
+ .tabs button{padding:7px}.tabs svg{width:17px}
+ footer .row{gap:0}
+}
+@media(max-height:700px) and (min-width:761px){header{padding-top:13px;padding-bottom:12px}main{margin-top:6px}.top{margin-bottom:11px}#reading{min-height:200px}.card{padding-top:24px;padding-bottom:24px}}
+@media(max-width:360px){header .row{gap:0}header button{padding:6px}header svg{width:18px}.logo svg{width:22px}.logo{font-size:21px}.actions{gap:7px}.nav{gap:4px}.meter{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><svg viewBox="0 0 40 43" aria-hidden="true" stroke="none" style="stroke:none"><path fill="#177466" d="M2 3 38 6 32 39 2 33Z"/><path fill="#ec7641" d="M8 10 38 2 38 33 20 41 8 34Z"/><path fill="#ffc36c" d="M8 10 20 20 20 41 8 34Z"/><path fill="#fff6d9" d="M8 10 30 12 20 20Z"/></svg>FoldCue</div>
+<div class="row">
+<button id="keys" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg><span class="label">Keys</span></button>
+<button id="display" aria-label="Display settings"><span style="font:600 21px Georgia">Aa</span><span class="label">Display</span></button>
+<button class="primary" id="paste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>New text</button>
+</div>
+</header>
+<main>
+<div class="top">
+<div class="title">
+<svg id="scene" viewBox="0 0 128 90" aria-hidden="true">
+<circle cx="70" cy="43" r="36" fill="#ffd087"/>
+<path d="M45 21q8-5 12 1 4-4 11 0 4 2 7 4H33Q38 21 45 21M83 41q3-5 9-5 5-2 9 2 9-2 15 4H78Z" fill="#fff9ee"/>
+<path d="M46 71 49 43 54 43 58 71" fill="#fbfcf3"/><path d="M47 59 56 55 56 60 46 65M48 49 55 46 55 51 48 54" fill="#dd6539"/>
+<path d="M45 44h13M48 43v-7h7v7M46 36l5-5 6 5Z" fill="#fbd07a" stroke="#174841" stroke-width="2"/>
+<path d="M9 74 21 67 33 67 43 62 57 66 68 74 78 75 77 81 20 80Z" fill="#1c554b"/>
+<path d="M5 76c18-3 34 3 51 2s32-9 66-5M32 84q21 3 44-1m7-3 19-1" stroke="#398a79" stroke-width="3"/>
+<path d="m79 65 12-17v17M94 54l6 11h-6Z" fill="#fffaf5"/><path d="M76 67h27l-5 5H81Z" fill="#cd532c"/>
+<path d="M85 16q5 0 7 4 2-6 10-7M109 25q3 0 5 3 2-4 6-4M8 45q4 0 7 3 2-4 7-4" stroke="var(--ink)" stroke-width="2"/>
+</svg>
+<h1 id="title">A light across the bay</h1>
+</div>
+<div class="tabs" role="group" aria-label="Reading mode"><button id="focus" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 12h10"/></svg>One sentence</button><button id="full" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h13"/></svg>Full text</button></div>
+</div>
+<section class="card" aria-label="Reading practice">
+<div class="meter"><span id="where"></span><div id="bar" aria-hidden="true"></div></div>
+<div id="reading"><div id="sentence"></div></div>
+<div id="all" hidden></div>
+<div id="done" hidden><h2 tabindex="-1" id="finished">Pass complete</h2><p id="result"></p><div class="row"><button class="primary" id="retry">Retry missed</button><button class="border" id="restart">Start over</button></div></div>
+<p id="hint"></p>
+<div class="between actions" id="actions">
+<button id="action" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M9 5q8-2 13 7l-2 3M5 7l-3 5q7 10 15 5M10 10a3 3 0 0 0 4 4"/></svg><span id="label">Hide word</span><kbd>H</kbd></button>
+<div class="row" id="grades" hidden><button class="border" id="again">Again <kbd>1</kbd></button><button class="primary" id="knew">I knew it <kbd>2</kbd></button></div>
+<button class="primary" id="jump" hidden>Back to sentence</button>
+<div class="row nav"><button id="prev" class="border" aria-label="Previous sentence" title="Previous sentence (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><button id="next" class="border" aria-label="Next sentence" title="Next sentence (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></div>
+</div>
+</section>
+<footer><span id="score"></span><div class="row"><button id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg>Undo rating</button><button id="reset">Reset</button></div></footer>
+<div class="sr" id="status" role="status" aria-atomic="true"></div>
+</main>
+
+<dialog id="editor" aria-labelledby="editTitle"><div class="between"><h2 id="editTitle">Read your own text</h2><button class="close" aria-label="Close">×</button></div>
+<p class="muted">Paste English or Chinese. Starting a new passage clears your ratings. Text and progress stay in this tab until you reload or close it.</p>
+<div class="row"><button id="en" class="border">English sample</button><button id="zh" class="border" lang="zh">中文示例</button></div>
+<textarea id="input" aria-label="Passage" placeholder="Paste a passage here…" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+<div id="err" role="alert"></div>
+<div class="between"><span class="muted" id="length"></span><button id="start" class="primary">Start reading</button></div>
+</dialog>
+<dialog id="settings" aria-labelledby="setTitle"><div class="between"><h2 id="setTitle">Display</h2><button class="close" aria-label="Close">×</button></div>
+<p>Text size</p><div class="row"><button class="border" id="smaller" aria-label="Smaller text">A−</button><output id="size"></output><button class="border" id="larger" aria-label="Larger text">A+</button></div>
+<p>Page color</p><div class="row" id="themes"><button class="border" data-color="paper" aria-pressed="true">Paper</button><button class="border" data-color="night" aria-pressed="false">Night</button><button class="border" data-color="contrast" aria-pressed="false">High contrast</button></div>
+<p id="sample" style="font:var(--size)/1.3 Georgia,serif;overflow-wrap:anywhere;margin-bottom:0">A light in the fog.</p></dialog>
+<dialog id="help" aria-labelledby="helpTitle"><div class="between"><h2 id="helpTitle">Keyboard shortcuts</h2><button class="close" aria-label="Close">×</button></div>
+<dl><dt>Previous / next sentence</dt><dd>← / →</dd><dt>Choose another word</dt><dd>↑ / ↓</dd><dt>Hide / reveal the word</dt><dd>H</dd><dt>Rate after revealing</dt><dd>1 Again · 2 Knew</dd><dt>Switch reading mode</dt><dd>F</dd><dt>Retry missed after a pass</dt><dd>R</dd><dt>Undo last rating</dt><dd>U</dd><dt>Change text size</dt><dd>− / +</dd><dt>New passage</dt><dd>N</dd><dt>Close a dialog</dt><dd>Esc</dd></dl>
+<p class="muted">Tab moves between controls. Press Enter or Space to activate one.</p></dialog>
+<dialog id="confirm" aria-labelledby="resetTitle"><h2 id="resetTitle">Clear all ratings?</h2><p>Your passage and display settings will stay.</p><div class="row"><button class="border closeReset">Cancel</button><button id="clear" class="primary">Clear ratings</button></div></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const samples = {
+ en: 'Every evening, Mara sent a message across the bay with a small brass lantern. One flash meant the ferry was early. Two meant it would arrive after dark. On Friday, a bank of fog swallowed the light. Mara struck the railing twice with a spoon. From the far shore, two quiet taps came back.',
+ zh: '傍晚，小舟把纸灯挂在窗前。河对岸的爷爷也点亮了一盏灯。忽然，浓雾遮住了两扇窗。小舟想了想，用勺子敲了三下搪瓷杯。河对岸很快传来三声清脆的回应。'
+};
+let passage = samples.en;
+let retries = new Set();
+let lines, at, marks, chosen, historyStack, mode, phase, parts, words, good, missed;
+let size = matchMedia('(max-width: 760px)').matches ? 30 : 44;
+const say = msg => { $('status').textContent = msg; };
+const write = (id,value) => { $(id).textContent = value; };
+const on = (id,fn) => { $(id).onclick = fn; };
+const pressed = (button,flag) => button.setAttribute('aria-pressed',String(flag));
+const zh = text => /\p{Script=Han}/u.test(text);
+const limit = 50000;
+const wordSegmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh',{granularity:'word'}) : null;
+// Keep sentence boundaries deterministic across browser dictionaries. A hard
+// return always wins. Name prefixes are ambiguous at the end of street names.
+function continuesAfterPeriod(line,index) {
+ const next=line[index+1];
+ if(!next)return false;
+ if(!/\s/u.test(next)) return !/\p{Script=Han}/u.test(next);
+ const before=line.slice(Math.max(0,index-10),index+1);
+ const after=line.slice(index+1,index+65).trimStart();
+ if(/\b(?:Dr|Mr|Ms|Mrs|Prof|Rev|Capt|Sr|Jr)\.$/i.test(before)) {
+  const sentenceStarter=/^(?:Then|Next|Now|But|We|I|He|She|They|You|It|That|The|This|There|Turn|Go|Take|After|Before|Finally|When|Why|Where|Who|What|How|Is|Are|Please)\b/u.test(after);
+  return !sentenceStarter && /^[\p{Lu}\p{Script=Han}]/u.test(after);
+ }
+ return /\b[ap]\.m\.$/i.test(before) && /^\p{Ll}/u.test(after);
+}
+function split(text) {
+ const items=[];
+ function append(chunk) {
+  const t=chunk.trim();
+  if(!t)return;
+  if(items.length && !/[\p{L}\p{N}]/u.test(t)) items[items.length-1]+=' '+t;
+  else items.push(t);
+ }
+ for(const line of text.split(/[\r\n]+/)) {
+  let start=0;
+  for(const match of line.matchAll(/[。！？!?.]+[”’"')\]】）》」』]*/gu)) {
+   const end=match.index+match[0].length;
+   if(match[0]==='.' && continuesAfterPeriod(line,match.index))continue;
+   append(line.slice(start,end));
+   start=end;
+  }
+  append(line.slice(start));
+ }
+ return items;
+}
+function tokens(line) {
+ if(wordSegmenter) return Array.from(wordSegmenter.segment(line), s=>({text:s.segment,word:s.isWordLike}));
+ return line.match(/\p{Script=Han}|[\p{L}\p{N}]+|[^\p{L}\p{N}]+/gu).map(text=>({text,word:/[\p{L}\p{N}]/u.test(text)}));
+}
+function load(text) {
+ passage=text;
+ lines=split(text);
+ // Preserve leading punctuation while keeping every card playable.
+ if (lines.length>1 && !/[\p{L}\p{N}]/u.test(lines[0])) lines.splice(0,2,lines[0]+' '+lines[1]);
+ marks=Array(lines.length).fill('');
+ chosen=[]; historyStack=[]; good=0; missed=0; retries.clear();
+ const isChinese=text===samples.zh;
+ write('title',text===samples.en?'A light across the bay':isChinese?'河对岸的灯':'My passage');
+ $('title').lang=isChinese?'zh':'en';
+ show(0);
+}
+function show(i,focusAction=false) {
+ at=i; mode='focus'; phase='read';
+ parts=tokens(lines[at]);
+ words=[];
+ parts.forEach((part,index)=>{ if(part.word) words.push(index); });
+ // An explicit choice persists for the next pass.
+ if (chosen[at]===undefined) {
+   let best=-1;
+   for (const j of words) {
+    const t=parts[j].text;
+    const score=Math.min(12,t.length)+(j>0?0.2:0);
+    if(score>=best){ best=score; chosen[at]=j; }
+   }
+   if(passage===samples.en && at===0)chosen[at]=parts.findIndex(p=>p.text==='lantern');
+ }
+ render();
+ if(focusAction) $('action').focus();
+}
+function selectWord(index,moveFocus=true) {
+ chosen[at]=index;
+ drawSentence();
+ if(moveFocus)$('sentence').querySelector('.selected')?.focus();
+ say('Selected '+parts[index].text);
+}
+function drawSentence() {
+ const fragment=document.createDocumentFragment();
+ parts.forEach((part,index)=>{
+   const selected=chosen[at]===index;
+   if(!part.word || (!selected && phase!=='read')) {
+     fragment.append(document.createTextNode(part.text));
+     return;
+   }
+   const el=document.createElement('span');
+   if(phase==='hidden') {
+     el.className='blank';
+     el.textContent='?';
+     el.setAttribute('role','img');
+     el.setAttribute('aria-label','missing word');
+   } else {
+     el.textContent=part.text;
+     if(selected)el.className='selected';
+     if(phase==='read') {
+       el.setAttribute('role','button');
+       el.tabIndex=selected?0:-1;
+       pressed(el,selected);
+       el.onclick=()=>selectWord(index);
+       el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectWord(index);}};
+     }
+   }
+   fragment.append(el);
+ });
+ $('sentence').lang=zh(lines[at])?'zh':'en';
+ $('sentence').replaceChildren(fragment);
+}
+function drawAll() {
+ const fragment=document.createDocumentFragment();
+ lines.forEach((line,index)=>{
+  const b=document.createElement('button');
+  b.lang=zh(line)?'zh':'en';
+  b.textContent=line;
+  b.setAttribute('aria-current',String(index===at));
+  b.onclick=()=>show(index,true);
+  fragment.append(b);
+ });
+ $('all').replaceChildren(fragment);
+ const current=$('all').children[at];
+ $('all').scrollTop=current.offsetTop-$('all').offsetTop;
+}
+function progress() {
+ const n=lines.length;
+ const rated=good+missed;
+ write('where',mode==='done'?'All '+n+' rated':'Sentence '+(at+1)+' / '+n);
+ const pieces=[];
+ const blocks=Math.min(n,22);
+ for(let i=0;i<blocks;i++) {
+  const el=document.createElement('span');
+  const a=Math.floor(i*n/blocks), b=Math.floor((i+1)*n/blocks);
+  const group=marks.slice(a,b);
+  el.className=mode!=='done' && a<=at && at<b?'current':group.includes('again')?'again':group.every(Boolean)?'knew':'';
+  pieces.push(el);
+ }
+ $('bar').replaceChildren(...pieces);
+ write('score',good+' known · '+missed+' again · '+(n-rated)+' left');
+ $('undo').disabled=!historyStack.length;
+ $('reset').disabled=!rated && phase==='read' && at===0;
+}
+function render() {
+ const full=mode==='full', done=mode==='done';
+ pressed($('focus'),mode==='focus');
+ pressed($('full'),full);
+ $('reading').hidden=full||done;
+ $('all').hidden=!full;
+ $('done').hidden=!done;
+ $('actions').hidden=done;
+ $('hint').hidden=done;
+ $('action').hidden=full || phase==='revealed';
+ $('grades').hidden=full || phase!=='revealed';
+ $('jump').hidden=!full;
+ $('prev').disabled=at===0;
+ $('next').disabled=at===lines.length-1;
+ $('action').querySelector('svg').style.display=phase==='read'?'':'none';
+ progress();
+ if(done) {
+  write('result',good+' of '+lines.length+' marked known. '+(missed?missed+' to try again.':'All caught up!'));
+  $('retry').hidden=!missed;
+  $('finished').focus();
+  say($('result').textContent);
+  return;
+ }
+ if(full) {
+   drawAll();
+   write('hint','Choose any sentence to practice it on its own.');
+   say('Full passage. '+lines.length+' sentences.');
+   return;
+ }
+ $('all').replaceChildren();
+ drawSentence();
+ const hidden=phase==='hidden';
+ write('label',hidden?'Reveal word':'Hide word');
+ write('hint',hidden?'Say the missing word aloud or recall it silently.':phase==='revealed'?'Did you remember the word? Rate yourself to continue.':'Choose any word, then hide it to practice recall.');
+ const state=marks[at]?' Last rating: '+(marks[at]==='knew'?'known.':'again.'):'';
+ if(marks[at] && phase==='read') $('hint').append(state);
+ if(retries.size && phase==='read') write('hint','Retry • '+retries.size+' remaining in this pass. Hide the word when ready.');
+ say($('where').textContent+'. '+(hidden?'Word hidden. ':phase==='revealed'?'Answer: '+parts[chosen[at]].text+'. ':'')+$('sentence').textContent+state);
+}
+function toggleWord() {
+ if(mode!=='focus' || phase==='revealed')return;
+ phase=phase==='read'?'hidden':'revealed';
+ render();
+ $(phase==='hidden'?'action':'again').focus();
+}
+function step(delta) {
+ const i=at+delta;
+ if(mode==='done'||i<0||i>=lines.length)return;
+ if(mode==='full') {at=i; render(); return;}
+ retries.clear();
+ show(i);
+}
+function changeMode(next) {
+ if(next===mode)return;
+ if(next==='focus'){show(at);return;}
+ retries.clear(); mode='full'; phase='read'; render();
+}
+function mark(index,value) {
+ if(marks[index]==='knew')good--;
+ if(marks[index]==='again')missed--;
+ marks[index]=value;
+ if(value==='knew')good++;
+ if(value==='again')missed++;
+}
+function findNext(value){
+ for(let i=1;i<=lines.length;i++) {
+  const j=(at+i)%lines.length;
+  if(marks[j]===value)return j;
+ }
+ return -1;
+}
+function grade(value) {
+ if(mode!=='focus'||phase!=='revealed')return;
+ historyStack.push({index:at,old:marks[at],word:chosen[at]});
+ mark(at,value);
+ retries.delete(at);
+ const next=retries.size?retries.values().next().value:findNext('');
+ if(next!==-1)show(next,true);
+ else { mode='done';render(); }
+}
+function undo() {
+ const previous=historyStack.pop();
+ if(!previous)return;
+ mark(previous.index,previous.old);
+ chosen[previous.index]=previous.word;
+ if(retries.size && previous.old==='again')retries.add(previous.index);
+ show(previous.index,true);
+ say('Rating undone. '+$('where').textContent+'. '+lines[at]);
+}
+function reset(){ $('confirm').showModal(); }
+function resize(delta=0) {
+ size=Math.min(72,Math.max(22,size+delta));
+ document.documentElement.style.setProperty('--size',size+'px');
+ write('size',size+' px');
+ $('smaller').disabled=size===22;
+ $('larger').disabled=size===72;
+ say('Text size '+size+' pixels');
+}
+function count() {
+ write('length',$('input').value.length.toLocaleString('en-US')+' / 50,000');
+ write('err','');
+}
+function openEditor() {
+ $('input').value='';
+ count();
+ $('editor').showModal();
+ $('input').focus();
+}
+on('start',()=>{
+ const raw=$('input').value;
+ if(raw.length>limit){write('err','Shorten the passage to 50,000 characters or fewer.');return;}
+ if(!/[\p{L}\p{N}]/u.test(raw)){write('err','Enter at least one word or number.');return;}
+ $('editor').close();
+ $('input').value='';
+ load(raw.trim());
+ $('action').focus();
+});
+for(const id of ['en','zh']) on(id,()=>{$('input').value=samples[id];count();});
+$('input').oninput=count;
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+on('paste',openEditor);
+on('keys',()=>$('help').showModal());
+on('display',()=>$('settings').showModal());
+on('larger',()=>resize(2));
+on('smaller',()=>resize(-2));
+for(const b of $('themes').children)b.onclick=()=>{
+ document.documentElement.dataset.theme=b.dataset.color;
+ for(const option of $('themes').children)pressed(option,b===option);
+};
+on('focus',()=>changeMode('focus'));
+on('full',()=>changeMode('full'));
+on('jump',()=>show(at,true));
+on('prev',()=>step(-1));
+on('next',()=>step(1));
+on('action',toggleWord);
+on('again',()=>grade('again'));
+on('knew',()=>grade('knew'));
+on('undo',undo);
+function retry() {
+ if(mode!=='done'||!missed)return;
+ retries.clear();
+ marks.forEach((mark,index)=>{if(mark==='again')retries.add(index);});
+ show(retries.values().next().value,true);
+}
+on('retry',retry);
+on('reset',reset);
+on('restart',reset);
+document.querySelector('.closeReset').onclick=()=>$('confirm').close();
+on('clear',()=>{$('confirm').close();load(passage);$('action').focus();});
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||document.querySelector('dialog[open]'))return;
+ const k=e.key.toLowerCase();
+ if(e.repeat && ['1','2','h','f','u'].includes(k))return;
+ if(k==='arrowleft'||k==='arrowright'){step(k==='arrowleft'?-1:1);}
+ else if(k==='arrowup'||k==='arrowdown'){
+  if(mode!=='focus'||phase!=='read')return;
+  const j=words.indexOf(chosen[at]);
+  selectWord(words[(j+(k==='arrowup'?-1:1)+words.length)%words.length]);
+ }
+ else if(k==='h')toggleWord();
+ else if(k==='1'||k==='2')grade(k==='1'?'again':'knew');
+ else if(k==='u')undo();
+ else if(k==='r')retry();
+ else if(k==='f')changeMode(mode==='full'?'focus':'full');
+ else if(k==='n')openEditor();
+ else if(k==='+'||k==='=')resize(2);
+ else if(k==='-')resize(-2);
+ else return;
+ e.preventDefault();
+});
+resize();
+load(passage);
+</script>
+</body>
+</html>
